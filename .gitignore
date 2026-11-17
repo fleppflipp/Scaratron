@@ -6,6 +6,8 @@ __pycache__/
 # C extensions
 *.so
 
+AGENTS.md
+
 # Distribution / packaging
 .Python
 build/
@@ -221,3 +223,38 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local environment overrides (keep example files versioned)
+.env.*
+!.env.example
+!.env.*.example
+
+# Local uv cache (uv.lock and .python-version stay versioned)
+.uv-cache/
+
+# Training data, camera recordings, and generated model artifacts
+data/
+artifacts/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.onnx.data
+*.safetensors
+
+# Experiment logs and tracking outputs
+runs/
+wandb/
+mlruns/
+mlartifacts/
+
+# Browser extension dependencies and build caches
+node_modules/
+.vite/
+*.tsbuildinfo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
