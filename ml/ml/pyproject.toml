@@ -7,7 +7,13 @@ authors = [
     { name = "Fulop Bence", email = "fuopbence@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "lightning>=2.6.6",
+    "tensorboard>=2.22.0",
+    "torch>=2.16.0",
+    "torchmetrics>=1.9.0",
+    "torchvision>=0.29.2",
+]
 
 [project.scripts]
 scaratron-ml = "scaratron_ml:main"
