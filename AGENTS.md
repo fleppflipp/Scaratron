@@ -1,41 +1,42 @@
-# Projektalapok
+# Project overview
 
-A Scaratron egy egyetemi deep learning projekt. Webkamerás
-szemállapot-, fejelfordulás- és arckifejezés-felismerésre épülő
-Chrome/Edge bővítményt készítünk, konfigurálható jumpscare-rel.
+Scaratron is a university deep learning project. We are building a Chrome
+and Edge extension that uses webcam footage to detect eye state, head
+rotation, and facial expressions and can trigger a configurable jump scare.
 
-## Fő technikai irányok
+## Technical approach
 
-- Python, uv és PyTorch a modellek tanításához.
-- Nulláról tanított modellek szemállapotra és hét arckifejezésre.
-- Előtanított arcdetektor/arcpontmodell használható előfeldolgozáshoz.
-- ONNX-export és helyi böngészős futtatás.
-- TypeScript és Manifest V3 a bővítményhez.
-- Időbeli kiértékelés és egyszerű ÉS/VAGY feltételcsoportok.
-- A megfigyelt jelek nem bizonyítják a felhasználó tényleges
-  érzelmét, fáradtságát vagy figyelmi állapotát.
+- Use Python, uv, and PyTorch for model training.
+- Train models from scratch to recognize eye state and seven facial expressions.
+- Preprocessing may use a pretrained face detector or facial landmark model.
+- Export models to ONNX and run inference locally in the browser.
+- Build the extension with TypeScript and Manifest V3.
+- Evaluate signals over time and combine conditions using simple AND/OR groups.
+- Observed signals do not establish how the user actually feels, how tired
+  they are, or how closely they are paying attention.
 
-## Munkavégzési szabályok
+## Working rules
 
-- Kódot létrehozni, módosítani, törölni vagy refaktorálni kizárólag
-  a felhasználó kifejezett kérésére szabad.
-- Tervezési, magyarázati vagy vizsgálati kérés nem engedély kódírásra.
-- Dokumentációs kérés kizárólag a kért dokumentáció módosítására jogosít.
-- Függőségeket, konfigurációt és fejlesztői eszközöket csak az adott
-  feladatra vonatkozó kifejezett kérés alapján módosíts.
-- Automatikus javítást és formázást csak engedélyezett módosítás
-  részeként futtass; ellenőrzéshez használd a csak olvasó módot.
-- Mindig figyelj a DRY és SOLID elvekre.
-- Kerüld a duplikált logikát, a túl sok felelősségű komponenseket
-  és az indokolatlan absztrakciókat.
-- Válaszd külön az adatfeldolgozást, tanítást, kiértékelést,
-  inferenciát és a bővítmény megjelenítési logikáját.
+- Create, modify, delete, or refactor code only when the user explicitly
+  requests it.
+- Requests for planning, explanation, or investigation do not authorize
+  writing code.
+- A documentation request authorizes changes only to the requested documentation.
+- Change dependencies, configuration, or development tools only when the user
+  explicitly requests those changes for the current task.
+- Run automatic fixes and formatters only as part of an authorized change.
+  Use read-only mode for checks.
+- Always follow DRY and SOLID principles.
+- Avoid duplicated logic, components with too many responsibilities, and
+  unnecessary abstractions.
+- Keep data processing, training, evaluation, inference, and the extension's
+  presentation logic separate.
 
-## Reprodukálhatóság és adatok
+## Reproducibility and data
 
-- A függőségeket uv-val kezeld; a uv.lock kerüljön verziókövetésbe.
-- Rögzítsd a kísérletek konfigurációját, seedjét és adatszétosztását.
-- Kerüld a személyek és videók közötti tanító/teszt adatszivárgást.
-- Nyers felvételek, adatkészletek, checkpointok és titkok
-  ne kerüljenek Gitbe.
-- A kész bővítmény helyben dolgozza fel a kameraképet.
+- Manage dependencies with uv and keep `uv.lock` under version control.
+- Record each experiment's configuration, random seed, and data split.
+- Prevent leakage between training and test sets by keeping each person's
+  data and each video's frames within a single split.
+- Keep raw recordings, datasets, checkpoints, and secrets out of Git.
+- The finished extension must process webcam footage locally.
