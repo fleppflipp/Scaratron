@@ -1,10 +1,11 @@
 [project]
 name = "scaratron-ml"
 version = "0.1.0"
-description = "Add your description here"
+description = "An emotion recognition CNN"
 readme = "README.md"
 authors = [
-    { name = "Fulop Bence", email = "fuopbence@gmail.com" }
+    { name = "Fulop Bence", email = "fuopbence@gmail.com" },
+    { name = "Erseki Benjamin", email = "kellegyemailcimxD@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
@@ -14,6 +15,10 @@ dependencies = [
     "torchmetrics>=1.9.0",
     "torchvision>=0.29.2",
 ]
+
+[project.optional-dependencies]
+cpu = ["torch", "torchvision"]
+cuda = ["torch", "torchvision"]
 
 [project.scripts]
 scaratron-ml = "scaratron_ml:main"
@@ -25,8 +30,55 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
+    "poethepoet>=0.48.0",
     "ruff>=0.17.5",
 ]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cuda" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cuda" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.poe]
+executor = "simple"
+
+[tool.poe.tasks.install]
+help = "Install the project for CPU or NVIDIA CUDA"
+executor = { type = "uv", no-project = true }
+args = [
+    { name = "cpu", type = "boolean", help = "Install CPU PyTorch" },
+    { name = "cuda", type = "boolean", help = "Install NVIDIA CUDA PyTorch" },
+]
+imports = ["subprocess"]
+expr = """
+sys.exit(
+    'Choose exactly one option: --cpu or --cuda.'
+    if cpu == cuda
+    else subprocess.call(['uv', 'sync', '--locked', '--extra', 'cuda' if cuda else 'cpu'])
+)
+"""
+
+[tool.poe.tasks.train]
+help = "Train using the installed PyTorch backend"
+cmd = "uv run --no-sync python -m scaratron_ml.train"
 
 [tool.ruff]
 target-version = "py312"
