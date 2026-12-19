@@ -110,3 +110,7 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM",]
 python_version = "3.12"
 files = ["src"]
 disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["torchvision.*"]
+ignore_missing_imports = true
