@@ -29,7 +29,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "ipykernel[cuda]>=7.4.0",
+    "matplotlib>=3.11.2",
     "mypy>=2.4.1",
+    "pandas>=3.1.2",
     "poethepoet>=0.48.0",
     "ruff>=0.17.5",
 ]
@@ -79,6 +82,22 @@ sys.exit(
 [tool.poe.tasks.train]
 help = "Train using the installed PyTorch backend"
 cmd = "uv run --no-sync python -m scaratron_ml.train"
+
+[tool.poe.tasks.check]
+help = "Run the CI lint, formatting and type checks"
+sequence = [
+    { cmd = "uv run --no-sync ruff check ." },
+    { cmd = "uv run --no-sync ruff format --check ." },
+    { cmd = "uv run --no-sync mypy" },
+]
+
+[tool.poe.tasks.fix]
+help = "Apply safe Ruff fixes and format the project"
+ignore_fail = "return_non_zero"
+sequence = [
+    { cmd = "uv run --no-sync ruff check --fix ." },
+    { cmd = "uv run --no-sync ruff format ." },
+]
 
 [tool.ruff]
 target-version = "py312"
