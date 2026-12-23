@@ -1,0 +1,116 @@
+[project]
+name = "scaratron-ml"
+version = "0.1.0"
+description = "An emotion recognition CNN"
+readme = "README.md"
+authors = [
+    { name = "Fulop Bence", email = "fuopbence@gmail.com" },
+    { name = "Erseki Benjamin", email = "kellegyemailcimxD@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "lightning>=2.6.6",
+    "tensorboard>=2.22.0",
+    "torch>=2.16.0",
+    "torchmetrics>=1.9.0",
+    "torchvision>=0.29.2",
+]
+
+[project.optional-dependencies]
+cpu = ["torch", "torchvision"]
+cuda = ["torch", "torchvision"]
+
+[project.scripts]
+scaratron-ml = "scaratron_ml:main"
+
+[build-system]
+requires = ["uv_build>=0.11.29,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel[cuda]>=7.4.0",
+    "matplotlib>=3.11.2",
+    "mypy>=2.4.1",
+    "pandas>=3.1.2",
+    "poethepoet>=0.48.0",
+    "ruff>=0.17.5",
+]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cuda" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu132", extra = "cuda" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu132"
+url = "https://download.pytorch.org/whl/cu132"
+explicit = true
+
+[tool.poe]
+executor = "simple"
+
+[tool.poe.tasks.install]
+help = "Install the project for CPU or NVIDIA CUDA"
+executor = { type = "uv", no-project = true }
+args = [
+    { name = "cpu", type = "boolean", help = "Install CPU PyTorch" },
+    { name = "cuda", type = "boolean", help = "Install NVIDIA CUDA PyTorch" },
+]
+imports = ["subprocess"]
+expr = """
+sys.exit(
+    'Choose exactly one option: --cpu or --cuda.'
+    if cpu == cuda
+    else subprocess.call(['uv', 'sync', '--locked', '--extra', 'cuda' if cuda else 'cpu'])
+)
+"""
+
+[tool.poe.tasks.train]
+help = "Train using the installed PyTorch backend"
+cmd = "uv run --no-sync python -m scaratron_ml.train"
+
+[tool.poe.tasks.check]
+help = "Run the CI lint, formatting and type checks"
+sequence = [
+    { cmd = "uv run --no-sync ruff check ." },
+    { cmd = "uv run --no-sync ruff format --check ." },
+    { cmd = "uv run --no-sync mypy" },
+]
+
+[tool.poe.tasks.fix]
+help = "Apply safe Ruff fixes and format the project"
+ignore_fail = "return_non_zero"
+sequence = [
+    { cmd = "uv run --no-sync ruff check --fix ." },
+    { cmd = "uv run --no-sync ruff format ." },
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM",]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src"]
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["torchvision.*"]
+ignore_missing_imports = true
