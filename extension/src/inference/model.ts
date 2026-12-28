@@ -1,5 +1,5 @@
 import * as ort from "onnxruntime-web/webgpu";
-import wasmUrl from "../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url";
+import wasmUrl from "../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url";
 import type { Preprocessing } from "./preprocess";
 
 type ModelMetadata = {

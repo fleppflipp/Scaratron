@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { Reply } from "./inference.worker";
-import { createStatistics, updateStatistics, type Score } from "./statistics";
+import type { Reply } from "../inference/inference.worker";
+import {
+  createStatistics,
+  updateStatistics,
+  type Score,
+} from "../statistics/statistics";
 
 export function useMonitoring() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -23,7 +27,7 @@ export function useMonitoring() {
     const context = preview.getContext("bitmaprenderer")!;
 
     const worker = new Worker(
-      new URL("./inference.worker.ts", import.meta.url),
+      new URL("../inference/inference.worker.ts", import.meta.url),
       { type: "module" },
     );
 

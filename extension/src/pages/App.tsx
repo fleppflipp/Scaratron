@@ -7,8 +7,8 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { StatisticsTable } from "./StatisticsTable";
-import { useMonitoring } from "./useMonitoring";
+import { StatisticsTable } from "../components/StatisticsTable";
+import { useMonitoring } from "../hooks/useMonitoring";
 
 export default function App() {
   const monitoring = useMonitoring();

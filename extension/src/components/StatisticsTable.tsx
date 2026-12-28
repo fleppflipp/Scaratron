@@ -9,7 +9,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import type { Statistics } from "./statistics";
+import type { Statistics } from "../statistics/statistics";
 
 type Props = {
   statistics: Statistics;
