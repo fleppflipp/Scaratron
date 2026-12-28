@@ -10,6 +10,7 @@ from torchvision.models import (
     resnet152,
 )
 from torchvision.models.resnet import ResNet
+from torchvision.transforms._presets import ImageClassification
 
 ResNetVariant = Literal["resnet18", "resnet50", "resnet152"]
 
@@ -19,7 +20,7 @@ def build_resnet(
     *,
     variant: ResNetVariant = "resnet50",
     pretrained: bool = True,
-) -> tuple[ResNet, nn.Module]:
+) -> tuple[ResNet, ImageClassification]:
     weights: ResNet18_Weights | ResNet50_Weights | ResNet152_Weights
 
     match variant:
@@ -41,8 +42,9 @@ def build_resnet(
     model.fc = nn.Linear(model.fc.in_features, num_classes)
     return model, weights.transforms()
 
+
 def get_preprocessing_config(
-    preprocess: nn.Module,
+    preprocess: ImageClassification,
 ) -> dict[str, object]:
     return {
         "resize_size": preprocess.resize_size[0],

@@ -17,9 +17,7 @@ class LoadedModel:
     preprocessing: dict[str, object]
 
 
-def _resolve_variant(
-    saved: ResNetVariant | None, requested: ResNetVariant | None
-) -> ResNetVariant:
+def _resolve_variant(saved: ResNetVariant | None, requested: ResNetVariant | None) -> ResNetVariant:
     if saved and requested and saved != requested:
         raise ValueError(f"Checkpoint uses {saved}, but {requested} was requested.")
     if (selected := saved or requested) is None:
@@ -37,7 +35,7 @@ def load_checkpoint(
     class_names = hparams["class_names"]
 
     selected_variant = _resolve_variant(hparams.get("variant"), variant)
-    
+
     model, preprocess = build_resnet(
         num_classes=len(class_names),
         variant=selected_variant,
