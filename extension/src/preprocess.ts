@@ -19,7 +19,7 @@ function centerOffset(difference: number): number {
 
 export function preprocessImage(
   image: ImageBitmap,
-  canvas: HTMLCanvasElement,
+  canvas: OffscreenCanvas,
   config: Preprocessing,
 ): Float32Array {
   const { resize_size, crop_size, pixel_scale, mean, std } = config;

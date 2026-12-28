@@ -2,20 +2,99 @@
 <html lang="hu">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Scaratron</title>
+    <style>
+      body {
+        max-width: 1000px;
+        margin: 32px auto;
+        padding: 0 16px;
+        font-family: system-ui, sans-serif;
+      }
+
+      .controls,
+      .images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+      }
+
+      .controls {
+        align-items: center;
+      }
+
+      input {
+        width: 80px;
+      }
+
+      button,
+      input {
+        padding: 8px;
+      }
+
+      video,
+      canvas {
+        display: block;
+        max-width: 100%;
+        background: #181818;
+      }
+
+      video {
+        width: 640px;
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+      }
+
+      canvas {
+        width: 256px;
+        aspect-ratio: 1;
+      }
+
+      #timing {
+        font-family: monospace;
+      }
+    </style>
   </head>
   <body>
     <h1>Scaratron</h1>
-    <p id="status" role="status">Modell betöltése…</p>
-    <label>
-      Kép kiválasztása
-      <input id="image" type="file" accept="image/jpeg,image/png" disabled />
-    </label>
-    <h2>A modell bemeneti képe</h2>
-    <canvas id="preview"></canvas>
-    <h2>Pontszámok</h2>
-    <ol id="results"></ol>
+
+    <div class="controls">
+      <button type="button">Indítás</button>
+
+      <label>
+        Intervallum
+        <input
+          type="number"
+          min="33"
+          max="5000"
+          value="200"
+          step="1"
+          required
+        />
+        ms
+      </label>
+    </div>
+
+    <p id="info"></p>
+
+    <div class="images">
+      <section>
+        <h2>Élő kamerakép</h2>
+        <video autoplay muted playsinline></video>
+      </section>
+
+      <section>
+        <h2>Modell bemenete</h2>
+        <canvas width="224" height="224"></canvas>
+      </section>
+    </div>
+
+    <p id="status" role="status">Indításra kész</p>
     <p id="timing"></p>
+
+    <h2>Pontszámok</h2>
+    <ol></ol>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

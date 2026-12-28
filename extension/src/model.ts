@@ -16,8 +16,8 @@ type ModelMetadata = {
   output: { name: string; type: string; shape: number[] };
 };
 
-async function loadMetadata(): Promise<ModelMetadata> {
-  const response = await fetch("./metadata.json");
+async function loadMetadata(base: string): Promise<ModelMetadata> {
+  const response = await fetch(new URL("metadata.json", base));
   if (!response.ok) {
     throw new Error("Cannot load metadata.json");
   }
@@ -45,12 +45,12 @@ async function loadMetadata(): Promise<ModelMetadata> {
   return metadata;
 }
 
-async function createSession() {
+async function createSession(base: string) {
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmPaths = { wasm: new URL(wasmUrl, location.href).href };
 
   const create = (provider: string) =>
-    ort.InferenceSession.create("./model.onnx", {
+    ort.InferenceSession.create(new URL("model.onnx", base).href, {
       executionProviders: [provider],
     });
 
@@ -69,9 +69,9 @@ function softmax(logits: Float32Array): number[] {
   return values.map((value) => value / sum);
 }
 
-export async function loadModel() {
-  const metadata = await loadMetadata();
-  const { session, backend } = await createSession();
+export async function loadModel(base: string) {
+  const metadata = await loadMetadata(base);
+  const { session, backend } = await createSession(base);
   const { input, output, class_names: labels } = metadata;
 
   if (
