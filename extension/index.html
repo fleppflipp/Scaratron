@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Scaratron</title>
+  </head>
+  <body>
+    <h1>Scaratron</h1>
+    <p id="status" role="status">Modell betöltése…</p>
+    <label>
+      Kép kiválasztása
+      <input id="image" type="file" accept="image/jpeg,image/png" disabled />
+    </label>
+    <h2>A modell bemeneti képe</h2>
+    <canvas id="preview"></canvas>
+    <h2>Pontszámok</h2>
+    <ol id="results"></ol>
+    <p id="timing"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
