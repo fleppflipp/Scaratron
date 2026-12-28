@@ -10,18 +10,31 @@ from torch.utils.data import DataLoader
 from torchmetrics.classification import MulticlassF1Score
 
 from .data import load_image_splits
-from .models import build_resnet
-
+from .models import (
+    ResNetVariant,
+    build_resnet,
+    get_preprocessing_config,
+)
 
 class ImageClassifier(L.LightningModule):
-    def __init__(self, model: nn.Module, class_names: list[str], lr: float = 1e-4) -> None:
+    def __init__(
+        self,
+        model: nn.Module,
+        class_names: list[str],
+        variant: ResNetVariant,
+        preprocessing: dict[str, object],
+        lr: float = 1e-4,
+    ) -> None:
         super().__init__()
         self.save_hyperparameters(ignore=["model"])
         self.model = model
         self.lr = lr
         self.loss_fn = nn.CrossEntropyLoss()
-        #   TODO later should be tried with micro and weighted as well
-        self.val_f1 = MulticlassF1Score(num_classes=len(class_names), average="macro")
+
+        self.val_f1 = MulticlassF1Score(
+            num_classes=len(class_names),
+            average="macro",
+        )
 
     def forward(self, images: Tensor) -> Tensor:
         return self.model(images)
@@ -52,7 +65,11 @@ def main() -> None:
 
     L.seed_everything(42, workers=True)
     train_set, val_set = load_image_splits(args.data_dir)
-    model, preprocess = build_resnet(num_classes=len(train_set.classes), variant="resnet50")
+    variant: ResNetVariant = "resnet50"
+    model, preprocess = build_resnet(
+        num_classes=len(train_set.classes),
+        variant=variant,
+    )
     train_set.transform = preprocess
     val_set.transform = preprocess
 
@@ -73,7 +90,12 @@ def main() -> None:
         logger=logger,
         callbacks=[checkpoint],
     )
-    task = ImageClassifier(model, train_set.classes)
+    task = ImageClassifier(
+        model=model,
+        class_names=train_set.classes,
+        variant=variant,
+        preprocessing=get_preprocessing_config(preprocess),
+    )
     trainer.fit(task, train_loader, val_loader)
     print(f"Best checkpoint: {checkpoint.best_model_path}")
 
