@@ -1,91 +1,32 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-
-function releaseStream(stream: MediaStream) {
-  stream.getTracks().forEach((track) => track.stop());
-}
+import { useState } from "react";
 
 export function usePermissions() {
-  const [stream, setStream] = useState<MediaStream | null>(null);
   const [requesting, setRequesting] = useState(false);
-  const [error, setError] = useState("");
 
-  const streamRef = useRef<MediaStream | null>(null);
-  const requestId = useRef(0);
-
-  const release = useCallback(() => {
-    requestId.current++;
-
-    if (streamRef.current) {
-      releaseStream(streamRef.current);
-      streamRef.current = null;
-    }
-
-    setStream(null);
-    setRequesting(false);
-  }, []);
-
-  const request = useCallback(async () => {
-    if (streamRef.current) return;
-
-    const id = ++requestId.current;
-
+  async function request() {
     setRequesting(true);
-    setError("");
 
     try {
-      const media = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480, frameRate: 30 },
-        audio: false,
+      const permission = await navigator.permissions.query({
+        name: "camera",
       });
 
-      if (id !== requestId.current) {
-        releaseStream(media);
-        return;
-      }
+      if (permission.state === "granted") return true;
 
-      streamRef.current = media;
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+      });
 
-      media.getVideoTracks()[0].onended = () => {
-        if (streamRef.current !== media) return;
+      stream.getTracks().forEach((track) => track.stop());
 
-        setError("Camera disconnected.");
-        release();
-      };
-
-      setStream(media);
+      return true;
     } catch (error) {
-      if (id !== requestId.current) return;
-
       console.error(error);
-
-      if (error instanceof DOMException && error.name === "NotAllowedError") {
-        setError("Camera permission denied.");
-      } else {
-        setError("Camera unavailable.");
-      }
+      return false;
     } finally {
-      if (id === requestId.current) {
-        setRequesting(false);
-      }
+      setRequesting(false);
     }
-  }, [release]);
+  }
 
-  useEffect(() => {
-    return () => {
-      requestId.current++;
-
-      if (streamRef.current) {
-        releaseStream(streamRef.current);
-        streamRef.current = null;
-      }
-    };
-  }, []);
-
-  return {
-    stream,
-    requesting,
-    error,
-    request,
-    release,
-  };
+  return { request, requesting };
 }

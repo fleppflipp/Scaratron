@@ -24,6 +24,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         index: "index.html",
+        offscreen: "offscreen.html",
         background: "src/background.ts",
       },
       output: {

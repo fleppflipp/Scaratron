@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Local facial expression monitoring in a web extension",
   "minimum_chrome_version": "142",
-  "permissions": ["sidePanel", "webNavigation", "activeTab"],
+  "permissions": ["sidePanel", "offscreen"],
   "action": {
     "default_title": "Open Scaratron"
   },
