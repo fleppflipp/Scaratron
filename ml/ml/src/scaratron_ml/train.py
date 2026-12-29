@@ -11,9 +11,18 @@ from torch.optim import AdamW
 from torch.optim.lr_scheduler import CosineAnnealingLR
 from torch.utils.data import DataLoader
 from torchmetrics.classification import MulticlassF1Score
+from torchvision.transforms.v2 import MixUp
 
 from .data import load_image_splits, training_transform
 from .models import ResNetVariant, build_resnet, get_preprocessing_config
+
+#   the layers of a resnet, anything that isnt in the dictionary will be frozen, in the training
+PROFILES = {
+    "full": dict.fromkeys(("conv1", "bn1", "layer1", "layer2", "layer3", "layer4", "fc"), 1e-4),
+    "partial": {"layer3": 1e-4, "layer4": 1e-4, "fc": 1e-4},
+    #   the fc layer gets a much higher learning rate because it is not pretrained like the rest
+    "partial-diff": {"layer3": 1e-5, "layer4": 5e-5, "fc": 3e-4},
+}
 
 
 class ImageClassifier(L.LightningModule):
@@ -24,18 +33,28 @@ class ImageClassifier(L.LightningModule):
         variant: ResNetVariant,
         preprocessing: dict[str, object],
         epochs: int,
-        lr: float = 1e-4,
+        rates: dict[str, float],
         label_smoothing: float = 0.05,
+        mixup_alpha: float = 0.0,
     ) -> None:
         super().__init__()
         self.save_hyperparameters(ignore=["model"])
 
         self.model = model
-        self.lr = lr
+        self.rates = rates
+
+        # freezing the earlier layers
+        for name, block in self.model.named_children():
+            block.requires_grad_(name in self.rates)
+
         self.epochs = epochs
 
         self.loss_fn = nn.CrossEntropyLoss(
             label_smoothing=label_smoothing,
+        )
+
+        self.mixup = (
+            MixUp(alpha=mixup_alpha, num_classes=len(class_names)) if mixup_alpha > 0 else None
         )
 
         self.train_f1 = MulticlassF1Score(
@@ -44,18 +63,29 @@ class ImageClassifier(L.LightningModule):
         )
         self.val_f1 = self.train_f1.clone()
 
+    #   the running mean and var are not refreshed with grad so if want to freeze those as well, they need to be set into eval mode
+    def on_train_epoch_start(self) -> None:
+        for name, block in self.model.named_children():
+            if name not in self.rates:
+                block.eval()
+
     def forward(self, images: Tensor) -> Tensor:
         return self.model(images)
 
     def training_step(self, batch: tuple[Tensor, Tensor], batch_idx: int) -> Tensor:
         images, labels = batch
+
+        if self.mixup is not None:
+            images, labels = self.mixup(images, labels)
+
         logits = self(images)
         loss = self.loss_fn(logits, labels)
 
-        self.train_f1.update(logits.detach(), labels)
+        if self.mixup is None:
+            self.train_f1.update(logits.detach(), labels)
+            self.log("train_macro_f1", self.train_f1, on_step=False, on_epoch=True)
 
         self.log("train_loss", loss, on_step=False, on_epoch=True)
-        self.log("train_macro_f1", self.train_f1, on_step=False, on_epoch=True)
 
         return loss
 
@@ -70,8 +100,10 @@ class ImageClassifier(L.LightningModule):
 
     def configure_optimizers(self) -> OptimizerLRSchedulerConfig:
         optimizer = AdamW(
-            self.parameters(),
-            lr=self.lr,
+            [
+                {"name": name, "params": self.model.get_submodule(name).parameters(), "lr": lr}
+                for name, lr in self.rates.items()
+            ],
             weight_decay=0.01,
         )
 
@@ -93,6 +125,8 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=35)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--profile", choices=PROFILES, default="full")
+    parser.add_argument("--mixup-alpha", type=float, default=0.0)
     args = parser.parse_args()
 
     L.seed_everything(42, workers=True)
@@ -129,9 +163,13 @@ def main() -> None:
         pin_memory=use_cuda,
     )
 
+    experiment = args.profile
+    if args.mixup_alpha > 0:
+        experiment += f"-mixup-{args.mixup_alpha}"
+
     logger = TensorBoardLogger(
         save_dir="runs",
-        name=args.data_dir.resolve().name,
+        name=f"{args.data_dir.resolve().name}/{experiment}",
     )
 
     checkpoint = ModelCheckpoint(
@@ -168,6 +206,8 @@ def main() -> None:
         variant=variant,
         preprocessing=get_preprocessing_config(preprocess),
         epochs=args.epochs,
+        rates=PROFILES[args.profile],
+        mixup_alpha=args.mixup_alpha,
     )
 
     trainer.fit(task, train_loader, val_loader)

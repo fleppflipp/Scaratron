@@ -10,9 +10,13 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "lightning>=2.6.6",
+    "mediapipe==0.10.32",
+    "numpy>=2.5.5",
     "onnx>=1.24.0",
     "onnxruntime>=1.32.0",
     "onnxscript>=0.7.2",
+    "opencv-contrib-python>=5.1.0.95",
+    "pillow>=13.0.0",
     "tensorboard>=2.22.0",
     "torch>=2.16.0",
     "torchmetrics>=1.9.0",
@@ -102,6 +106,11 @@ sequence = [
     { cmd = "uv run --no-sync ruff format ." },
 ]
 
+[tool.poe.tasks.align]
+help = "Align facial images in a dataset"
+cmd = "uv run --no-sync python -m scaratron_ml.alignment"
+
+
 [tool.ruff]
 target-version = "py312"
 line-length = 100
@@ -115,5 +124,5 @@ files = ["src"]
 disallow_untyped_defs = true
 
 [[tool.mypy.overrides]]
-module = ["torchvision.*"]
+module = ["torchvision.*", "mediapipe.*"]
 ignore_missing_imports = true

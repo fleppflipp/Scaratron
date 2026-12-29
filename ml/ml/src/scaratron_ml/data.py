@@ -1,9 +1,17 @@
+import random
 from pathlib import Path
 
+from PIL import Image
 from torch import nn
 from torchvision import transforms
 from torchvision.datasets import ImageFolder
 from torchvision.transforms import InterpolationMode
+from torchvision.transforms.v2 import GaussianNoise
+
+
+def random_downscale(image: Image.Image) -> Image.Image:
+    size = min(random.choice((64, 96, 128, 160)), min(image.size))
+    return transforms.functional.resize(image, size)
 
 
 def training_transform(preprocess: nn.Module) -> transforms.Compose:
@@ -21,7 +29,11 @@ def training_transform(preprocess: nn.Module) -> transforms.Compose:
                 contrast=0.2,
                 saturation=0.1,
             ),
+            transforms.RandomGrayscale(p=0.1),
+            transforms.RandomApply([random_downscale], p=0.2),
+            transforms.RandomApply([transforms.ToTensor(), GaussianNoise(sigma=0.03)], p=0.15),
             preprocess,
+            transforms.RandomErasing(p=0.15, scale=(0.02, 0.1)),
         ]
     )
 
