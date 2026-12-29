@@ -1,6 +1,7 @@
 import type { Reply } from "../inference/inference.worker";
 import { createStatistics, updateStatistics } from "../statistics/statistics";
 import { initialState, type Request, type Snapshot } from "./messages";
+import { JumpscareTrigger } from "../jumpscare/trigger";
 
 const video = document.createElement("video");
 video.muted = true;
@@ -9,11 +10,39 @@ const camera = document.createElement("canvas");
 const face = document.createElement("canvas");
 
 const state = initialState();
+const trigger = new JumpscareTrigger();
 
 let worker: Worker | undefined;
 let timer = 0;
 
+async function requestJumpscare(windowId: number) {
+  state.jumpscareError = "";
+
+  //  a jumpscare cant be played in dev mode on localhost
+  if (location.protocol !== "chrome-extension:") {
+    state.jumpscareError = "Jumpscares require extension mode.";
+    return;
+  }
+
+  try {
+    const result = await chrome.runtime.sendMessage({
+      target: "background",
+      type: "jumpscare",
+      windowId,
+    });
+
+    if (!result.ok) {
+      state.jumpscareError =
+        result.error ?? "Check site permissions and video playback.";
+    }
+  } catch (error) {
+    state.jumpscareError = String(error);
+  }
+}
+
 function stop(status = "Stopped") {
+  trigger.reset();
+
   clearTimeout(timer);
   worker?.terminate();
   worker = undefined;
@@ -131,6 +160,9 @@ function start(windowId: number) {
     }
 
     state.statistics = updateStatistics(state.statistics, state.scores);
+    if (trigger.update(state.scores, state.settings, now)) {
+      void requestJumpscare(windowId);
+    }
 
     const delay = state.interval - (performance.now() - started);
 
@@ -160,6 +192,14 @@ export function handle({ windowId, command }: Request): Snapshot {
 
     case "reset":
       state.statistics = createStatistics();
+      break;
+    case "settings":
+      state.settings = { ...state.settings, ...command.settings };
+      trigger.reset();
+      break;
+
+    case "test":
+      void requestJumpscare(windowId);
       break;
 
     case "interval":

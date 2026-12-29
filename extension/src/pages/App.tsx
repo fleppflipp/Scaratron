@@ -11,6 +11,7 @@ import { StatisticsTable } from "../components/StatisticsTable";
 import { useMonitoring } from "../hooks/useMonitoring";
 import { useState } from "react";
 import { usePermissions } from "../hooks/usePermissions";
+import { JumpscareSettings } from "../components/JumpscareSettings";
 
 export default function App() {
   const monitoring = useMonitoring();
@@ -102,6 +103,25 @@ export default function App() {
               </Typography>
             ))}
           </Stack>
+          <Divider />
+          <StatisticsTable
+            statistics={monitoring.statistics}
+            labels={monitoring.labels}
+            onReset={() => monitoring.command({ type: "reset" })}
+          />
+          <Divider />
+          <JumpscareSettings
+            settings={monitoring.settings}
+            labels={monitoring.labels}
+            disabled={monitoring.disabled}
+            onChange={(settings) =>
+              monitoring.command({ type: "settings", settings })
+            }
+            onTest={() => monitoring.command({ type: "test" })}
+          />
+          {monitoring.jumpscareError && (
+            <Typography color="error">{monitoring.jumpscareError}</Typography>
+          )}
           <Divider />
           <StatisticsTable
             statistics={monitoring.statistics}

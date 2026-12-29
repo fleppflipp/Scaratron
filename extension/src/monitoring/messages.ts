@@ -1,8 +1,10 @@
 import { createStatistics, type Score } from "../statistics/statistics";
+import { defaultSettings, type Settings } from "../jumpscare/trigger";
 
 export type Command =
-  | { type: "read" | "start" | "stop" | "reset" }
-  | { type: "interval"; ms: number };
+  | { type: "read" | "start" | "stop" | "reset" | "test" }
+  | { type: "interval"; ms: number }
+  | { type: "settings"; settings: Partial<Settings> };
 
 export type Request = {
   target: "monitor";
@@ -22,6 +24,8 @@ export function initialState() {
     statistics: createStatistics(),
     camera: "",
     face: "",
+    settings: { ...defaultSettings },
+    jumpscareError: "",
   };
 }
 

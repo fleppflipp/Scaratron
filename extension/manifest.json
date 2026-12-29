@@ -4,7 +4,14 @@
   "version": "1.0.0",
   "description": "Local facial expression monitoring in a web extension",
   "minimum_chrome_version": "142",
-  "permissions": ["sidePanel", "offscreen"],
+  "permissions": ["sidePanel", "offscreen", "scripting"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "web_accessible_resources": [
+    {
+      "resources": ["jumpscares/*.mp4"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
   "action": {
     "default_title": "Open Scaratron"
   },

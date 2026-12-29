@@ -1,4 +1,5 @@
 import type { Request } from "./monitoring/messages";
+import { playJumpscare } from "./jumpscare/play";
 
 void chrome.sidePanel.setPanelBehavior({
   openPanelOnActionClick: true,
@@ -29,12 +30,43 @@ async function ensureDocument() {
   await creating;
 }
 
+async function showJumpscare(windowId: number) {
+  const win = await chrome.windows.get(windowId);
+
+  // only showing jumpscare on the original window where it was opened
+  if (!win.focused) return false;
+
+  const [tab] = await chrome.tabs.query({
+    active: true,
+    windowId,
+  });
+
+  if (tab?.id === undefined) return false;
+
+  //  asking the chrome api to execute the video playing script
+  const [result] = await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    func: playJumpscare,
+  });
+
+  return result?.result === true;
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   if (message.target !== "background") return;
 
   if (message.type === "prepare") {
     ensureDocument().then(
       () => reply({ ok: true }),
+      (error) => reply({ ok: false, error: String(error) }),
+    );
+
+    return true;
+  }
+
+  if (message.type === "jumpscare") {
+    showJumpscare(message.windowId).then(
+      (ok) => reply({ ok }),
       (error) => reply({ ok: false, error: String(error) }),
     );
 
