@@ -1,0 +1,52 @@
+{
+  "task": "facial_expression",
+  "architecture": "resnet18",
+  "class_names": [
+    "Angry",
+    "Disgusted",
+    "Fearful",
+    "Happy",
+    "Neutral",
+    "Sad",
+    "Surprised"
+  ],
+  "input": {
+    "name": "images",
+    "shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "dtype": "float32",
+    "layout": "NCHW",
+    "color_space": "RGB"
+  },
+  "preprocessing": {
+    "resize_size": 256,
+    "crop_size": 224,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "interpolation": "bilinear",
+    "antialias": true,
+    "resize_mode": "shorter_side",
+    "crop_mode": "center",
+    "pixel_scale": 255
+  },
+  "output": {
+    "name": "logits",
+    "shape": [
+      1,
+      7
+    ],
+    "type": "logits"
+  }
+}

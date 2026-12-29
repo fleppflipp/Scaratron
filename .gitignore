@@ -236,12 +236,10 @@ __marimo__/
 
 # Training data, camera recordings, and generated model artifacts
 data/
-artifacts/
 checkpoints/
 *.pt
 *.pth
 *.ckpt
-*.onnx
 *.onnx.data
 *.safetensors
 
@@ -260,3 +258,21 @@ node_modules/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Ignore generated artifacts
+/artifacts/*
+
+# Include only the deployed facial expression model
+!/artifacts/models/
+/artifacts/models/*
+!/artifacts/models/facial-expression/
+
+/artifacts/models/facial-expression/*
+!/artifacts/models/facial-expression/model.onnx
+!/artifacts/models/facial-expression/metadata.json
+!/artifacts/models/facial-expression/face.tflite
+
+# Include the bundled jumpscare
+!/artifacts/models/facial-expression/jumpscares/
+/artifacts/models/facial-expression/jumpscares/*
+!/artifacts/models/facial-expression/jumpscares/default.mp4
