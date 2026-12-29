@@ -5,7 +5,6 @@ description = "An emotion recognition CNN"
 readme = "README.md"
 authors = [
     { name = "Fulop Bence", email = "fuopbence@gmail.com" },
-    { name = "Erseki Benjamin", email = "kellegyemailcimxD@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
