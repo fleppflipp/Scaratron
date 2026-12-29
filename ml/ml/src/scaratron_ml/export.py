@@ -10,7 +10,7 @@ import torch
 from torch import Tensor, nn
 
 from .checkpoint import LoadedModel, load_checkpoint
-from .models import ResNetVariant
+from .models import ModelVariant
 
 INPUT_NAME = "images"
 OUTPUT_NAME = "logits"
@@ -23,8 +23,8 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument(
         "--variant",
-        choices=get_args(ResNetVariant),
-        help="Required if the checkpoint does not specify the ResNet variant.",
+        choices=get_args(ModelVariant),
+        help="Required if the checkpoint does not specify the model variant.",
     )
 
     parser.add_argument(

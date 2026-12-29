@@ -2,25 +2,37 @@ from typing import Literal
 
 from torch import nn
 from torchvision.models import (
+    MobileNet_V3_Large_Weights,
     ResNet18_Weights,
     ResNet50_Weights,
     ResNet152_Weights,
+    mobilenet_v3_large,
     resnet18,
     resnet50,
     resnet152,
 )
-from torchvision.models.resnet import ResNet
 from torchvision.transforms._presets import ImageClassification
 
-ResNetVariant = Literal["resnet18", "resnet50", "resnet152"]
+ModelVariant = Literal["resnet18", "resnet50", "resnet152", "mobilenet_v3_large"]
 
 
-def build_resnet(
+def build_model(
     num_classes: int,
     *,
-    variant: ResNetVariant = "resnet50",
+    variant: ModelVariant = "resnet18",
     pretrained: bool = True,
-) -> tuple[ResNet, ImageClassification]:
+) -> tuple[nn.Module, ImageClassification]:
+    if variant == "mobilenet_v3_large":
+        mobile_weights = MobileNet_V3_Large_Weights.IMAGENET1K_V2
+        mobile = mobilenet_v3_large(weights=mobile_weights if pretrained else None)
+
+        mobile.classifier[-1] = nn.Linear(
+            mobile.classifier[-1].in_features,
+            num_classes,
+        )
+
+        return mobile, mobile_weights.transforms()
+
     weights: ResNet18_Weights | ResNet50_Weights | ResNet152_Weights
 
     match variant:
@@ -37,7 +49,7 @@ def build_resnet(
             model = resnet152(weights=weights if pretrained else None)
 
         case _:
-            raise ValueError(f"Unknown ResNet variant: {variant}")
+            raise ValueError(f"Unknown model variant: {variant}")
 
     model.fc = nn.Linear(model.fc.in_features, num_classes)
     return model, weights.transforms()

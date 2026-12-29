@@ -1,5 +1,6 @@
 import argparse
 from pathlib import Path
+from typing import get_args
 
 import lightning.pytorch as L
 import torch
@@ -14,11 +15,11 @@ from torchmetrics.classification import MulticlassF1Score
 from torchvision.transforms.v2 import MixUp
 
 from .data import load_image_splits, training_transform
-from .models import ResNetVariant, build_resnet, get_preprocessing_config
+from .models import ModelVariant, build_model, get_preprocessing_config
 
 #   the layers of a resnet, anything that isnt in the dictionary will be frozen, in the training
 PROFILES = {
-    "full": dict.fromkeys(("conv1", "bn1", "layer1", "layer2", "layer3", "layer4", "fc"), 1e-4),
+    "full": {},
     "partial": {"layer3": 1e-4, "layer4": 1e-4, "fc": 1e-4},
     #   the fc layer gets a much higher learning rate because it is not pretrained like the rest
     "partial-diff": {"layer3": 1e-5, "layer4": 5e-5, "fc": 3e-4},
@@ -30,7 +31,7 @@ class ImageClassifier(L.LightningModule):
         self,
         model: nn.Module,
         class_names: list[str],
-        variant: ResNetVariant,
+        variant: ModelVariant,
         preprocessing: dict[str, object],
         epochs: int,
         rates: dict[str, float],
@@ -127,19 +128,27 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--profile", choices=PROFILES, default="full")
     parser.add_argument("--mixup-alpha", type=float, default=0.0)
+    parser.add_argument("--model", choices=get_args(ModelVariant), default="resnet18")
     args = parser.parse_args()
 
     L.seed_everything(42, workers=True)
 
     train_set, val_set = load_image_splits(args.data_dir)
 
-    variant: ResNetVariant = "resnet18"
+    variant: ModelVariant = args.model
 
-    model, preprocess = build_resnet(
+    model, preprocess = build_model(
         num_classes=len(train_set.classes),
         variant=variant,
         pretrained=True,
     )
+
+    if args.profile == "full":
+        rates = {name: 1e-4 for name, _ in model.named_children()}
+    elif variant == "mobilenet_v3_large":
+        parser.error("MobileNet currently supports only the full profile.")
+    else:
+        rates = PROFILES[args.profile]
 
     train_set.transform = training_transform(preprocess)
     val_set.transform = preprocess
@@ -163,7 +172,7 @@ def main() -> None:
         pin_memory=use_cuda,
     )
 
-    experiment = args.profile
+    experiment = f"{variant}-{args.profile}"
     if args.mixup_alpha > 0:
         experiment += f"-mixup-{args.mixup_alpha}"
 
@@ -206,7 +215,7 @@ def main() -> None:
         variant=variant,
         preprocessing=get_preprocessing_config(preprocess),
         epochs=args.epochs,
-        rates=PROFILES[args.profile],
+        rates=rates,
         mixup_alpha=args.mixup_alpha,
     )
 
